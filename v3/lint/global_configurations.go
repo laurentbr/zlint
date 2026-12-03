@@ -131,6 +131,17 @@ func (e EtsiEsiConfig) namespace() string {
 	return "EtsiEsiConfig"
 }
 
+// C2PAConfig is the higher scoped configuration which services as the deserialization target for...
+//
+// [C2PAConfig]
+// ...
+// ...
+type C2PAConfig struct{}
+
+func (e C2PAConfig) namespace() string {
+	return "C2PAConfig"
+}
+
 // GlobalConfiguration acts both as an interface that can be used to obtain the TOML namespace of configuration
 // as well as a way to mark a fielf in a struct as one of our own, higher scoped, configurations.
 //
