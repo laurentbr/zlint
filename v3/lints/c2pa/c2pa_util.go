@@ -2,11 +2,10 @@ package c2pa
 
 import (
 	"crypto/ecdsa"
-	"crypto/rsa"
 	"fmt"
-	"strings"
 
 	"github.com/zmap/zcrypto/encoding/asn1"
+	"github.com/zmap/zcrypto/rsa"
 	"github.com/zmap/zcrypto/x509"
 	"github.com/zmap/zlint/v3/lint"
 	"github.com/zmap/zlint/v3/util"
@@ -31,39 +30,48 @@ func caKeyUsageResult(c *x509.Certificate) *lint.LintResult {
 	return &lint.LintResult{Status: lint.Pass}
 }
 
-// caSigAlgAndKeyResult enforces the signature-algorithm and SPKI constraints
-// shared by both CA profiles: RSA (PSS or SHA2 variants) or ECDSA (SHA2
-// variants) signatures; RSA >= 3072 bits or ECC on P-384/P-521. Ed25519 is
-// allowed on leaves but NOT on CAs per the § 7.1 profiles.
-func caSigAlgAndKeyResult(c *x509.Certificate) *lint.LintResult {
-	var problems []string
+// caSPKIResult enforces the SPKI constraints shared by both CA profiles:
+// RSA >= 3072 bits or ECC on P-384/P-521.
+// P-256 and Ed25519 are allowed on leaves but NOT on CAs per the § 7.1 profiles.
+func caSPKIResult(c *x509.Certificate) *lint.LintResult {
+	caSPKI, err := x509.ParsePKIXPublicKey(c.RawSubjectPublicKeyInfo)
+	if err != nil {
+		return &lint.LintResult{Status: lint.Error, Details: fmt.Sprintf("error in extracting certificate SubjectPublicKeyInfo: %v", err)}
+	}
+	switch pubKey := caSPKI.(type) {
+	case *rsa.PublicKey:
+		pubKeySize := pubKey.N.BitLen()
+		if pubKeySize < 3072 {
+			return &lint.LintResult{Status: lint.Error, Details: fmt.Sprintf("RSA key of %d bits is below the 3072-bit minimum", pubKeySize)}
+		}
+	case *ecdsa.PublicKey:
+		curveName := pubKey.Curve.Params().Name
+		if curveName != "P-384" && curveName != "P-521" {
+			return &lint.LintResult{Status: lint.Error, Details: fmt.Sprintf("ECC key found on %s, must be P-384 or P-521", curveName)}
+		}
+	case *x509.AugmentedECDSA:
+		curveName := pubKey.Pub.Curve.Params().Name
+		if curveName != "P-384" && curveName != "P-521" {
+			return &lint.LintResult{Status: lint.Error, Details: fmt.Sprintf("ECC key found on %s, must be P-384 or P-521", curveName)}
+		}
+	default:
+		return &lint.LintResult{Status: lint.Error, Details: fmt.Sprintf("subject public key must be rsaEncryption or id-ecPublicKey - found: %T", pubKey)}
+	}
+	return &lint.LintResult{Status: lint.Pass}
+}
+
+// caSigAlgResult enforces the signature-algorithm constraints shared by both
+// CA profiles: RSA (PSS or SHA2 variants) or ECDSA (SHA2 variants) signatures.
+func caSigAlgResult(c *x509.Certificate) *lint.LintResult {
 	switch c.SignatureAlgorithm {
 	case x509.SHA256WithRSAPSS, x509.SHA384WithRSAPSS, x509.SHA512WithRSAPSS,
 		x509.SHA256WithRSA, x509.SHA384WithRSA, x509.SHA512WithRSA,
 		x509.ECDSAWithSHA256, x509.ECDSAWithSHA384, x509.ECDSAWithSHA512:
-	default:
-		problems = append(problems, fmt.Sprintf("signature algorithm %s is not allowed (RSA PSS/SHA2 or ECDSA SHA2 required)", c.SignatureAlgorithm.String()))
-	}
-	switch pub := c.PublicKey.(type) {
-	case *rsa.PublicKey:
-		if pub.N.BitLen() < 3072 {
-			problems = append(problems, fmt.Sprintf("RSA key of %d bits is below the 3072-bit minimum", pub.N.BitLen()))
-		}
-	case *ecdsa.PublicKey:
-		if pub.Params().Name != "P384" && pub.Params().Name != "P521" {
-			problems = append(problems, "ECC key is not on P-384 or P-521")
-		}
-	case *x509.AugmentedECDSA:
-		if pub.Pub.Params().Name != "P384" && pub.Pub.Params().Name != "P521" {
-			problems = append(problems, "ECC key is not on P-384 or P-521")
-		}
-	default:
-		problems = append(problems, "subject public key must be rsaEncryption or id-ecPublicKey")
-	}
-	if len(problems) == 0 {
 		return &lint.LintResult{Status: lint.Pass}
+	default:
+		return &lint.LintResult{Status: lint.Error, Details: fmt.Sprintf("signature algorithm %s is not allowed "+
+			"(RSA PSS/SHA2 or ECDSA SHA2 required)", c.SignatureAlgorithm)}
 	}
-	return &lint.LintResult{Status: lint.Error, Details: strings.Join(problems, "; ")}
 }
 
 // basicConstraintsValue mirrors the ASN.1 of the basicConstraints extension

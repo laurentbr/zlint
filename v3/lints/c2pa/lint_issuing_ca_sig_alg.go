@@ -39,5 +39,5 @@ func NewIssuingCASigAlg() lint.LintInterface { return &issuingCASigAlg{} }
 func (l *issuingCASigAlg) CheckApplies(c *x509.Certificate) bool { return IsC2PAIssuingCA(c) }
 
 func (l *issuingCASigAlg) Execute(c *x509.Certificate) *lint.LintResult {
-	return caSigAlgAndKeyResult(c)
+	return caSigAlgResult(c)
 }

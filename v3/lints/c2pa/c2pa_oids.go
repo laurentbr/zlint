@@ -59,6 +59,18 @@ var (
 	OIDAnyExtendedUsage  = asn1.ObjectIdentifier{2, 5, 29, 37, 0}
 )
 
+// Basic OIDs for check of cryptographic requirements
+var (
+	// id-ecPublicKey in SubjectPublicKeyIdentifier
+	OIDSPKIEcPublicKey = asn1.ObjectIdentifier{1, 2, 840, 10045, 2, 1}
+	// curve P-256 in SubjectPublicKeyIdentifier
+	OIDSPKIP256 = asn1.ObjectIdentifier{1, 2, 840, 10045, 3, 1, 7}
+	// curve P-384 in SubjectPublicKeyIdentifier
+	OIDSPKIP384 = asn1.ObjectIdentifier{1, 3, 132, 0, 34}
+	// curve P-521 in SubjectPublicKeyIdentifier
+	OIDSPKIP521 = asn1.ObjectIdentifier{1, 3, 132, 0, 35}
+)
+
 // hasCertPolicy reports whether certificatePolicies contains oid.
 func hasCertPolicy(c *x509.Certificate, oid asn1.ObjectIdentifier) bool {
 	for _, p := range c.PolicyIdentifiers {

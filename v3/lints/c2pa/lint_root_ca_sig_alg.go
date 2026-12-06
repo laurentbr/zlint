@@ -29,5 +29,5 @@ func (l *rootCASigAlg) CheckApplies(c *x509.Certificate) bool {
 }
 
 func (l *rootCASigAlg) Execute(c *x509.Certificate) *lint.LintResult {
-	return caSigAlgAndKeyResult(c)
+	return caSigAlgResult(c)
 }

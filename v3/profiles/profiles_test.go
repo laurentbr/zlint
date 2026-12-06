@@ -20,6 +20,7 @@ import (
 
 	"github.com/zmap/zlint/v3/lint"
 	_ "github.com/zmap/zlint/v3/lints/apple"
+	_ "github.com/zmap/zlint/v3/lints/c2pa"
 	_ "github.com/zmap/zlint/v3/lints/cabf_br"
 	_ "github.com/zmap/zlint/v3/lints/cabf_cs_br"
 	_ "github.com/zmap/zlint/v3/lints/cabf_ev"
@@ -49,6 +50,7 @@ func TestLintsInAllProfilesExist(t *testing.T) {
 func TestNotMissingAnyLintSources(t *testing.T) {
 	expected := map[string]bool{
 		"apple":         true,
+		"c2pa":          true,
 		"cabf_br":       true,
 		"cabf_cs_br":    true,
 		"cabf_ev":       true,

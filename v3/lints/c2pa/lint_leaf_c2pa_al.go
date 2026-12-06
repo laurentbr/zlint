@@ -46,8 +46,8 @@ func (l *leafC2PAAL) Execute(c *x509.Certificate) *lint.LintResult {
 	if !al.Equal(OIDC2PAAL1) && !al.Equal(OIDC2PAAL2) {
 		return &lint.LintResult{
 			Status: lint.Error,
-			Details: fmt.Sprintf("id-c2pa-al value %s is not c2pa-assuranceLevel-1 (1.3.6.1.4.1.62558.3.10) " +
-				"or c2pa-assuranceLevel-2 (1.3.6.1.4.1.62558.3.20)"),
+			Details: fmt.Sprintf("id-c2pa-al value %s is not c2pa-assuranceLevel-1 (1.3.6.1.4.1.62558.3.10) "+
+				"or c2pa-assuranceLevel-2 (1.3.6.1.4.1.62558.3.20)", al),
 		}
 	}
 	return &lint.LintResult{Status: lint.Pass}

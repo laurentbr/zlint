@@ -21,7 +21,7 @@ func init() {
 type rootCASPki struct{}
 
 func NewRootCASPki() lint.LintInterface {
-	return &rootCASigAlg{}
+	return &rootCASPki{}
 }
 
 func (l *rootCASPki) CheckApplies(c *x509.Certificate) bool {
@@ -29,5 +29,5 @@ func (l *rootCASPki) CheckApplies(c *x509.Certificate) bool {
 }
 
 func (l *rootCASPki) Execute(c *x509.Certificate) *lint.LintResult {
-	return caSigAlgAndKeyResult(c)
+	return caSPKIResult(c)
 }

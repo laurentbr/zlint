@@ -34,10 +34,10 @@ func init() {
 
 type issuingCASPki struct{}
 
-func NewIssuingCASPki() lint.LintInterface { return &issuingCASigAlg{} }
+func NewIssuingCASPki() lint.LintInterface { return &issuingCASPki{} }
 
 func (l *issuingCASPki) CheckApplies(c *x509.Certificate) bool { return IsC2PAIssuingCA(c) }
 
 func (l *issuingCASPki) Execute(c *x509.Certificate) *lint.LintResult {
-	return caSigAlgAndKeyResult(c)
+	return caSPKIResult(c)
 }
