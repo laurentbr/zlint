@@ -1,6 +1,7 @@
 package c2pa
 
 import (
+	"bytes"
 	"crypto/ecdsa"
 	"fmt"
 
@@ -69,6 +70,18 @@ func caSigAlgResult(c *x509.Certificate) *lint.LintResult {
 		x509.ECDSAWithSHA256, x509.ECDSAWithSHA384, x509.ECDSAWithSHA512:
 		return &lint.LintResult{Status: lint.Pass}
 	default:
+		// potentially catching an RFC4055 conforming implementation of RSASSA-PSS that is not properly recognized
+		// direct comparison of the byte-wise ASN.1 structure
+		signatureAlgoID, err := util.GetSignatureAlgorithmInTBSEncoded(c)
+		if err != nil {
+			return &lint.LintResult{Status: lint.Error, Details: err.Error()}
+		}
+
+		for _, encoding := range rfc4055ConformingRSASSAPSSAlgIDtoDER {
+			if bytes.Equal(signatureAlgoID, encoding) {
+				return &lint.LintResult{Status: lint.Pass, Details: "RSASSA-PSS Signature Algorithm found matching an RFC 4055 conforming implementation."}
+			}
+		}
 		return &lint.LintResult{Status: lint.Error, Details: fmt.Sprintf("signature algorithm %s is not allowed "+
 			"(RSA PSS/SHA2 or ECDSA SHA2 required)", c.SignatureAlgorithm)}
 	}
