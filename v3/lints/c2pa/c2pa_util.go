@@ -71,7 +71,7 @@ func caSigAlgResult(c *x509.Certificate) *lint.LintResult {
 		return &lint.LintResult{Status: lint.Pass}
 	default:
 		// potentially catching an RFC4055 conforming implementation of RSASSA-PSS that is not properly recognized
-		// direct comparison of the byte-wise ASN.1 structure
+		// via direct byte-wise comparison of the ASN.1 structure
 		signatureAlgoID, err := util.GetSignatureAlgorithmInTBSEncoded(c)
 		if err != nil {
 			return &lint.LintResult{Status: lint.Error, Details: err.Error()}

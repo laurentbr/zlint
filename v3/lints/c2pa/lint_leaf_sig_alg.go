@@ -1,10 +1,12 @@
 package c2pa
 
 import (
+	"bytes"
 	"fmt"
 
 	"github.com/zmap/zcrypto/x509"
 	"github.com/zmap/zlint/v3/lint"
+	"github.com/zmap/zlint/v3/util"
 )
 
 func init() {
@@ -37,6 +39,18 @@ func (l *leafSigAlg) Execute(c *x509.Certificate) *lint.LintResult {
 		x509.Ed25519Sig:
 		return &lint.LintResult{Status: lint.Pass}
 	default:
+		// potentially catching an RFC4055 conforming implementation of RSASSA-PSS that is not properly recognized
+		// via direct byte-wise comparison of the ASN.1 structure
+		signatureAlgoID, err := util.GetSignatureAlgorithmInTBSEncoded(c)
+		if err != nil {
+			return &lint.LintResult{Status: lint.Error, Details: err.Error()}
+		}
+
+		for _, encoding := range rfc4055ConformingRSASSAPSSAlgIDtoDER {
+			if bytes.Equal(signatureAlgoID, encoding) {
+				return &lint.LintResult{Status: lint.Pass, Details: "RSASSA-PSS Signature Algorithm found matching an RFC 4055 conforming implementation."}
+			}
+		}
 		return &lint.LintResult{
 			Status:  lint.Error,
 			Details: fmt.Sprintf("signature algorithm %s is not allowed for C2PA claim signing", c.SignatureAlgorithm.String()),

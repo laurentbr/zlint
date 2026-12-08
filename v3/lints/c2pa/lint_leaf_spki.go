@@ -4,7 +4,6 @@ import (
 	"crypto/ecdsa"
 	"crypto/rsa"
 	"fmt"
-	"strings"
 
 	"github.com/zmap/zcrypto/x509"
 	"github.com/zmap/zlint/v3/lint"
@@ -34,28 +33,28 @@ func (l *leafSPki) CheckApplies(c *x509.Certificate) bool {
 }
 
 func (l *leafSPki) Execute(c *x509.Certificate) *lint.LintResult {
-	var problems []string
-	switch pub := c.PublicKey.(type) {
+	leafSPKI, err := x509.ParsePKIXPublicKey(c.RawSubjectPublicKeyInfo)
+	if err != nil {
+		return &lint.LintResult{Status: lint.Error, Details: fmt.Sprintf("error in extracting certificate SubjectPublicKeyInfo: %v", err)}
+	}
+	switch pubKey := leafSPKI.(type) {
 	case *rsa.PublicKey:
-		if pub.N.BitLen() < 2048 {
-			problems = append(problems, fmt.Sprintf("RSA key of %d bits is below the 2048-bit minimum", pub.N.BitLen()))
+		pubKeySize := pubKey.N.BitLen()
+		if pubKeySize < 2048 {
+			return &lint.LintResult{Status: lint.Error, Details: fmt.Sprintf("RSA key of %d bits is below the 2048-bit minimum", pubKeySize)}
 		}
 	case *ecdsa.PublicKey:
-		if pub.Params().Name != "P256" && pub.Params().Name != "P384" && pub.Params().Name != "P521" {
-			problems = append(problems, "ECC key is not on P-256, P-384, or P-521")
+		curveName := pubKey.Curve.Params().Name
+		if curveName != "P-256" && curveName != "P-384" && curveName != "P-521" {
+			return &lint.LintResult{Status: lint.Error, Details: fmt.Sprintf("ECC key found on %s, must be P-256 or P-384 or P-521", curveName)}
 		}
 	case *x509.AugmentedECDSA:
-		if pub.Pub.Params().Name != "P256" && pub.Pub.Params().Name != "P384" && pub.Pub.Params().Name != "P521" {
-			problems = append(problems, "ECC key is not on P-256, P-384, or P-521")
+		curveName := pubKey.Pub.Curve.Params().Name
+		if curveName != "P-256" && curveName != "P-384" && curveName != "P-521" {
+			return &lint.LintResult{Status: lint.Error, Details: fmt.Sprintf("ECC key found on %s, must be P-256 or P-384 or P-521", curveName)}
 		}
 	default:
-		// Ed25519 is allowed (implied by algorithm); anything else fails.
-		if c.PublicKeyAlgorithm != x509.Ed25519 {
-			problems = append(problems, "subject public key must be rsaEncryption, id-ecPublicKey, or id-Ed25519")
-		}
+		return &lint.LintResult{Status: lint.Error, Details: fmt.Sprintf("subject public key must be rsaEncryption or id-ecPublicKey - found: %T", pubKey)}
 	}
-	if len(problems) == 0 {
-		return &lint.LintResult{Status: lint.Pass}
-	}
-	return &lint.LintResult{Status: lint.Error, Details: strings.Join(problems, "; ")}
+	return &lint.LintResult{Status: lint.Pass}
 }
