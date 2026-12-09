@@ -36,5 +36,5 @@ func (l *rootCASKI) Execute(c *x509.Certificate) *lint.LintResult {
 	if isExtCritical(c, util.SubjectKeyIdentityOID) {
 		return &lint.LintResult{Status: lint.Error, Details: "subjectKeyIdentifier MUST NOT be critical"}
 	}
-	return &lint.LintResult{Status: lint.Pass}
+	return &lint.LintResult{Status: lint.Pass, Details: "Successfully verified: Subject Key Identifier (MUST, critical=FALSE)"}
 }

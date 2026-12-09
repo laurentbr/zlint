@@ -38,5 +38,5 @@ func (l *issuingCAValidity) Execute(c *x509.Certificate) *lint.LintResult {
 			Details: fmt.Sprintf("validity period of %.0f days exceeds the 1827-day maximum", days),
 		}
 	}
-	return &lint.LintResult{Status: lint.Pass}
+	return &lint.LintResult{Status: lint.Pass, Details: "Successfully verified: Validity Period max 1827 days"}
 }

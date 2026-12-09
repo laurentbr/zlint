@@ -33,7 +33,7 @@ func (l *leafAIACAIssuers) CheckApplies(c *x509.Certificate) bool {
 func (l *leafAIACAIssuers) Execute(c *x509.Certificate) *lint.LintResult {
 	for _, u := range c.IssuingCertificateURL {
 		if strings.HasPrefix(strings.ToLower(u), "http://") {
-			return &lint.LintResult{Status: lint.Pass}
+			return &lint.LintResult{Status: lint.Pass, Details: "Successfully verified: Authority Information Access (SHOULD include id-ad-caIssuers)"}
 		}
 	}
 	return &lint.LintResult{Status: lint.Warn, Details: "AIA SHOULD include an id-ad-caIssuers entry over HTTP"}

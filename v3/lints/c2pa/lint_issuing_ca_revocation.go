@@ -43,7 +43,7 @@ func (l *issuingCARevocation) Execute(c *x509.Certificate) *lint.LintResult {
 		}
 	}
 	if hasOCSP || hasCDP {
-		return &lint.LintResult{Status: lint.Pass}
+		return &lint.LintResult{Status: lint.Pass, Details: "Successfully verified: AIA (MUST if no CDP, OCSP over HTTP) / CRL Distribution Points (MUST if no OCSP AIA, HTTP URI)"}
 	}
 	return &lint.LintResult{
 		Status: lint.Error,

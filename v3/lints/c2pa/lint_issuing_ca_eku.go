@@ -45,5 +45,5 @@ func (l *issuingCAEKU) Execute(c *x509.Certificate) *lint.LintResult {
 	if hasEKU(c, OIDAnyExtendedUsage) {
 		return &lint.LintResult{Status: lint.Error, Details: "anyExtendedKeyUsage is present"}
 	}
-	return &lint.LintResult{Status: lint.Pass}
+	return &lint.LintResult{Status: lint.Pass, Details: "Successfully verified: Extended Key Usage (MUST, critical=FALSE, c2pa-kp-claimSigning + one of emailProtection/documentSigning)"}
 }

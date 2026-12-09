@@ -40,7 +40,7 @@ func (l *rootCANoAIAOrCDP) Execute(c *x509.Certificate) *lint.LintResult {
 		problems = append(problems, "cRLDistributionPoints MUST NOT be present in a root CA")
 	}
 	if len(problems) == 0 {
-		return &lint.LintResult{Status: lint.Pass}
+		return &lint.LintResult{Status: lint.Pass, Details: "Successfully verified: AIA MUST NOT, CRL Distribution Points MUST NOT"}
 	}
 	return &lint.LintResult{Status: lint.Error, Details: strings.Join(problems, "; ")}
 }

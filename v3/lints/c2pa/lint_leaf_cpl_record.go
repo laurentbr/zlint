@@ -50,5 +50,5 @@ func (l *leafCPLRecord) Execute(c *x509.Certificate) *lint.LintResult {
 	if len(s) != 36 {
 		return &lint.LintResult{Status: lint.Error, Details: fmt.Sprintf("c2pa-cpl-record UTF8String has length %d, expected 36 (UUID)", len(s))}
 	}
-	return &lint.LintResult{Status: lint.Pass, Details: "CPL record ID: " + s}
+	return &lint.LintResult{Status: lint.Pass, Details: "Successfully verified: C2PA CPL Record ID (MUST, critical=FALSE, OID 1.3.6.1.4.1.62558.4, UTF8String SIZE 36) - CPL record ID: " + s}
 }

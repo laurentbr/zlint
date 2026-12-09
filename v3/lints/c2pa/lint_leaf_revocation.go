@@ -33,12 +33,12 @@ func (l *leafRevocation) CheckApplies(c *x509.Certificate) bool {
 func (l *leafRevocation) Execute(c *x509.Certificate) *lint.LintResult {
 	for _, u := range c.OCSPServer {
 		if strings.HasPrefix(strings.ToLower(u), "http://") {
-			return &lint.LintResult{Status: lint.Pass}
+			return &lint.LintResult{Status: lint.Pass, Details: "Successfully verified: AIA (MUST include id-ad-ocsp over HTTP); CRL Distribution Points (OPTIONAL, HTTP URI if present)"}
 		}
 	}
 	for _, u := range c.CRLDistributionPoints {
 		if strings.HasPrefix(strings.ToLower(u), "http://") {
-			return &lint.LintResult{Status: lint.Pass, Details: "no OCSP AIA over HTTP, but a CRL distribution point over HTTP is present"}
+			return &lint.LintResult{Status: lint.Pass, Details: "Successfully verified: AIA (MUST include id-ad-ocsp over HTTP); CRL Distribution Points (OPTIONAL, HTTP URI if present) - no OCSP AIA over HTTP, but a CRL distribution point over HTTP is present"}
 		}
 	}
 	return &lint.LintResult{

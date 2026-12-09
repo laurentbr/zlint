@@ -25,8 +25,7 @@ func NewRootCATrustAnchor() lint.LintInterface {
 }
 
 func (l *rootCATrustAnchor) CheckApplies(c *x509.Certificate) bool {
-	return c.IsCA && isSelfSigned(c) &&
-		(hasCertPolicy(c, OIDC2PAPolicy) || hasEKU(c, OIDC2PAKPClaimSigning))
+	return c.IsCA && isSelfSigned(c)
 }
 
 func (l *rootCATrustAnchor) Execute(c *x509.Certificate) *lint.LintResult {

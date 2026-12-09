@@ -51,5 +51,5 @@ func (l *rootCABasicConstraints) Execute(c *x509.Certificate) *lint.LintResult {
 			Details: fmt.Sprintf("pathLenConstraint=%d exceeds the maximum of 2", plen),
 		}
 	}
-	return &lint.LintResult{Status: lint.Pass}
+	return &lint.LintResult{Status: lint.Pass, Details: "Successfully verified: Basic Constraints (MUST, critical=TRUE, cA=TRUE, pathLen<=2)"}
 }

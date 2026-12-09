@@ -36,5 +36,5 @@ func (l *rootCAAKISKIMatch) Execute(c *x509.Certificate) *lint.LintResult {
 	if !bytesEqual(c.AuthorityKeyId, c.SubjectKeyId) {
 		return &lint.LintResult{Status: lint.Error, Details: "authorityKeyIdentifier keyIdentifier does not match subjectKeyIdentifier"}
 	}
-	return &lint.LintResult{Status: lint.Pass}
+	return &lint.LintResult{Status: lint.Pass, Details: "Successfully verified: Authority Key Identifier (OPTIONAL; keyIdentifier = SKI)"}
 }

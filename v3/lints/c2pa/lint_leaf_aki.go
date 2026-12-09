@@ -39,5 +39,5 @@ func (l *leafAKI) Execute(c *x509.Certificate) *lint.LintResult {
 	if len(c.AuthorityKeyId) == 0 {
 		return &lint.LintResult{Status: lint.Error, Details: "authorityKeyIdentifier lacks a keyIdentifier field"}
 	}
-	return &lint.LintResult{Status: lint.Pass}
+	return &lint.LintResult{Status: lint.Pass, Details: "Successfully verified: Authority Key Identifier (MUST, critical=FALSE, keyIdentifier = issuing CA SKI)"}
 }

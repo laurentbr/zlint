@@ -37,7 +37,7 @@ func (l *leafSigAlg) Execute(c *x509.Certificate) *lint.LintResult {
 	case x509.ECDSAWithSHA256, x509.ECDSAWithSHA384, x509.ECDSAWithSHA512,
 		x509.SHA256WithRSAPSS, x509.SHA384WithRSAPSS, x509.SHA512WithRSAPSS,
 		x509.Ed25519Sig:
-		return &lint.LintResult{Status: lint.Pass}
+		return &lint.LintResult{Status: lint.Pass, Details: "Successfully verified: A C2PA Claim Signing Leaf SHALL be signed with RSA (PSS or SHA2 variants), ECDSA (SHA2 variants), or Ed25519"}
 	default:
 		// potentially catching an RFC4055 conforming implementation of RSASSA-PSS that is not properly recognized
 		// via direct byte-wise comparison of the ASN.1 structure
@@ -48,7 +48,7 @@ func (l *leafSigAlg) Execute(c *x509.Certificate) *lint.LintResult {
 
 		for _, encoding := range rfc4055ConformingRSASSAPSSAlgIDtoDER {
 			if bytes.Equal(signatureAlgoID, encoding) {
-				return &lint.LintResult{Status: lint.Pass, Details: "RSASSA-PSS Signature Algorithm found matching an RFC 4055 conforming implementation."}
+				return &lint.LintResult{Status: lint.Pass, Details: "Successfully verified: A C2PA Claim Signing Leaf SHALL be signed with RSA (PSS or SHA2 variants), ECDSA (SHA2 variants), or Ed25519"}
 			}
 		}
 		return &lint.LintResult{

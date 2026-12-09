@@ -43,5 +43,5 @@ func (l *leafKeyUsage) Execute(c *x509.Certificate) *lint.LintResult {
 	if c.KeyUsage&^allowed != 0 {
 		return &lint.LintResult{Status: lint.Error, Details: "keyUsage contains bits beyond digitalSignature and nonRepudiation"}
 	}
-	return &lint.LintResult{Status: lint.Pass}
+	return &lint.LintResult{Status: lint.Pass, Details: "Successfully verified: Key Usage (MUST, critical=TRUE, digitalSignature + nonRepudiation)"}
 }

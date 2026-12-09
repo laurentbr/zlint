@@ -36,5 +36,5 @@ func (l *issuingCAPolicies) Execute(c *x509.Certificate) *lint.LintResult {
 	if !hasCertPolicy(c, OIDC2PAPolicy) {
 		return &lint.LintResult{Status: lint.Error, Details: "certificatePolicies does not contain the c2pa-certificate-policy OID 1.3.6.1.4.1.62558.1.1"}
 	}
-	return &lint.LintResult{Status: lint.Pass}
+	return &lint.LintResult{Status: lint.Pass, Details: "Successfully verified: Certificate Policies (MUST contain 1.3.6.1.4.1.62558.1.1, critical=FALSE)"}
 }

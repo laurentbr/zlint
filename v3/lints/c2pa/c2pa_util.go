@@ -28,7 +28,7 @@ func caKeyUsageResult(c *x509.Certificate) *lint.LintResult {
 	if c.KeyUsage&^allowed != 0 {
 		return &lint.LintResult{Status: lint.Error, Details: "keyUsage contains bits beyond keyCertSign and cRLSign"}
 	}
-	return &lint.LintResult{Status: lint.Pass}
+	return &lint.LintResult{Status: lint.Pass, Details: "Successfully verified: Key Usage (MUST, critical=TRUE, keyCertSign + cRLSign)"}
 }
 
 // caSPKIResult enforces the SPKI constraints shared by both CA profiles:
@@ -58,7 +58,7 @@ func caSPKIResult(c *x509.Certificate) *lint.LintResult {
 	default:
 		return &lint.LintResult{Status: lint.Error, Details: fmt.Sprintf("subject public key must be rsaEncryption or id-ecPublicKey - found: %T", pubKey)}
 	}
-	return &lint.LintResult{Status: lint.Pass}
+	return &lint.LintResult{Status: lint.Pass, Details: "Successfully verified: Subject Public Key Info (RSA >= 3072, P-384/P-521)"}
 }
 
 // caSigAlgResult enforces the signature-algorithm constraints shared by both
@@ -68,7 +68,7 @@ func caSigAlgResult(c *x509.Certificate) *lint.LintResult {
 	case x509.SHA256WithRSAPSS, x509.SHA384WithRSAPSS, x509.SHA512WithRSAPSS,
 		x509.SHA256WithRSA, x509.SHA384WithRSA, x509.SHA512WithRSA,
 		x509.ECDSAWithSHA256, x509.ECDSAWithSHA384, x509.ECDSAWithSHA512:
-		return &lint.LintResult{Status: lint.Pass}
+		return &lint.LintResult{Status: lint.Pass, Details: "Successfully verified: A C2PA CA SHALL be signed with RSA (PSS or SHA2 variants) or ECDSA (SHA2 variants)"}
 	default:
 		// potentially catching an RFC4055 conforming implementation of RSASSA-PSS that is not properly recognized
 		// via direct byte-wise comparison of the ASN.1 structure
@@ -79,7 +79,7 @@ func caSigAlgResult(c *x509.Certificate) *lint.LintResult {
 
 		for _, encoding := range rfc4055ConformingRSASSAPSSAlgIDtoDER {
 			if bytes.Equal(signatureAlgoID, encoding) {
-				return &lint.LintResult{Status: lint.Pass, Details: "RSASSA-PSS Signature Algorithm found matching an RFC 4055 conforming implementation."}
+				return &lint.LintResult{Status: lint.Pass, Details: "Successfully verified: A C2PA CA SHALL be signed with RSA (PSS or SHA2 variants) or ECDSA (SHA2 variants)"}
 			}
 		}
 		return &lint.LintResult{Status: lint.Error, Details: fmt.Sprintf("signature algorithm %s is not allowed "+

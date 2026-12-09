@@ -50,5 +50,5 @@ func (l *leafC2PAAL) Execute(c *x509.Certificate) *lint.LintResult {
 				"or c2pa-assuranceLevel-2 (1.3.6.1.4.1.62558.3.20)", al),
 		}
 	}
-	return &lint.LintResult{Status: lint.Pass}
+	return &lint.LintResult{Status: lint.Pass, Details: "Successfully verified: C2PA Assurance Level (MUST, critical=FALSE, OID 1.3.6.1.4.1.62558.3)"}
 }

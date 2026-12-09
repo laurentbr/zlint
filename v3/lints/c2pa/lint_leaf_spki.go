@@ -56,5 +56,5 @@ func (l *leafSPki) Execute(c *x509.Certificate) *lint.LintResult {
 	default:
 		return &lint.LintResult{Status: lint.Error, Details: fmt.Sprintf("subject public key must be rsaEncryption or id-ecPublicKey - found: %T", pubKey)}
 	}
-	return &lint.LintResult{Status: lint.Pass}
+	return &lint.LintResult{Status: lint.Pass, Details: "Successfully verified: Subject Public Key Info (RSA >= 2048, ECC P-256/384/521, Ed25519)"}
 }

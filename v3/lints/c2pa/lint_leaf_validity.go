@@ -44,5 +44,5 @@ func (l *leafValidity) Execute(c *x509.Certificate) *lint.LintResult {
 	default:
 		return &lint.LintResult{Status: lint.Error, Details: "cannot determine Assurance Level (see e_c2pa_leaf_c2pa_al)"}
 	}
-	return &lint.LintResult{Status: lint.Pass}
+	return &lint.LintResult{Status: lint.Pass, Details: "Successfully verified: claimSigningLeaf.al1 profile: max 366 days; claimSigningLeaf.al2 profile: max 90 days (per id-c2pa-al)"}
 }

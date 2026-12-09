@@ -39,5 +39,5 @@ func (l *leafBasicConstraints) Execute(c *x509.Certificate) *lint.LintResult {
 	if c.IsCA {
 		return &lint.LintResult{Status: lint.Error, Details: "basicConstraints cA MUST be FALSE for a claim signing leaf"}
 	}
-	return &lint.LintResult{Status: lint.Pass}
+	return &lint.LintResult{Status: lint.Pass, Details: "Successfully verified: Basic Constraints (MUST, critical=TRUE, cA=FALSE)"}
 }

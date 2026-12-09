@@ -46,5 +46,5 @@ func (l *issuingCABasicConstraints) Execute(c *x509.Certificate) *lint.LintResul
 	if plen != 0 {
 		return &lint.LintResult{Status: lint.Error, Details: "basicConstraints MUST have pathLenConstraint=0"}
 	}
-	return &lint.LintResult{Status: lint.Pass}
+	return &lint.LintResult{Status: lint.Pass, Details: "Successfully verified: Basic Constraints (MUST, critical=TRUE, cA=TRUE, pathLenConstraint=0)"}
 }
